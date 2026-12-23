@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SecondNow</title>
+<meta name="claude:search" content="SecondNow, მრავალენოვანი ონლაინ საათი: აჩვენებს მნახველის ადგილობრივ დროს, თარიღს და წამებს, ეძებს ქალაქის დროს და ითვლის ახალ წლამდე დარჩენილ დროს. World clock with New Year countdown in Georgian.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wdth,wght@62.5..100,300..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef7;--ink:#0d1f4a;--soft:#4d5d85;--panel:#fff;--mark:#c4302b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a42;--ink:#f2f5ff;--soft:#a9b7e0;--panel:#15275c;--mark:#ffcf4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a42;--ink:#f2f5ff;--soft:#a9b7e0;--panel:#15275c;--mark:#ffcf4a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Georgian",sans-serif;text-align:center}
+main{max-width:1000px;margin:auto;padding:28px 16px}
+h1{font-size:1.4rem;margin:0}
+p{margin:6px 0;color:var(--soft)}
+#time{font-size:clamp(3.4rem,18vw,12rem);font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:20px}
+#bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+#fill{height:100%;background:var(--mark)}
+#date{font-size:clamp(1.2rem,4.5vw,2rem);color:var(--ink);margin-top:16px}
+section{background:var(--panel);border-radius:16px;padding:20px 14px;margin-top:28px}
+h2{font-size:1.1rem;margin:0 0 12px}
+#count{display:grid;grid-template-columns:repeat(4,1fr);font-variant-numeric:tabular-nums}
+#count b{display:block;font-size:clamp(1.8rem,9vw,4.5rem);color:var(--mark);font-stretch:75%}
+select{font:inherit;background:var(--panel);color:var(--ink);border-radius:8px;padding:4px 8px;display:block;margin:0 0 12px auto}
+input,button{font:inherit;border-radius:10px;border:2px solid var(--soft);background:transparent;color:var(--ink);padding:10px 14px}
+input{width:100%}
+button{margin-top:10px;cursor:pointer}
+:focus-visible{outline:3px solid var(--mark)}
+#arms{position:fixed;inset:0;z-index:-1;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
+#arms img{width:min(70vw,420px);height:40vh;object-fit:contain;opacity:.14}
+#arms img:not([src]){display:none}
+section{background:color-mix(in srgb,var(--panel) 78%,transparent)}
+#sug button{display:block;width:100%;margin-top:6px;text-align:start;background:var(--panel)}
+#factSrc{color:var(--soft);font-size:.85rem}
+.widget{--ink:#fff;--soft:#fff;--mark:#ffcf4a;color-scheme:normal}
+.widget body{background:transparent;text-shadow:0 2px 6px #000}
+.widget main>p:first-of-type,.widget #lang,.widget #zone,.widget #factBox,.widget #share,.widget section:not(:first-of-type),.widget #arms{display:none}
+.widget section{background:none;margin:0;padding:8px}
+.widget main{padding:8px}
+.widget #time{font-size:18vw;margin:0}
+</style>
+</head>
+<body>
+<div id="arms" aria-hidden="true"><img id="armsC" alt=""><img id="armsT" alt=""></div>
+<main>
+<p style="font-weight:800;font-size:1.6rem;color:var(--mark)" dir="ltr">SecondNow</p>
+<select id="lang" aria-label="Language"></select>
+<h1 id="place"></h1>
+<p id="zone"></p>
+<div id="time"></div>
+<div id="bar"><div id="fill"></div></div>
+<p id="date"></p>
+<section>
+<h2 id="ny"></h2>
+<div id="count"></div>
+</section>
+<section>
+<h2 id="other"></h2>
+<input id="q" autocomplete="off">
+<datalist id="cities"></datalist>
+<div id="sug"></div>
+<p id="msg" role="status"></p>
+<button id="home"></button>
+</section>
+<section id="factBox"><h2 id="factH"></h2><p id="fact"></p><a id="factSrc" target="_blank" rel="noopener">Wikipedia (CC BY-SA)</a></section>
+<section id="share"><h2 id="shareH"></h2><button id="cLink"></button> <button id="cCode"></button><p id="copied" role="status"></p><input id="out" readonly aria-label="code"></section>
+</main>
+<script>
+const data=`Asia/Tbilisi|საქართველო|თბილისი,ბათუმი,ქუთაისი,რუსთავი,Batumi,Kutaisi
+Europe/London|დიდი ბრიტანეთი|ლონდონი,მანჩესტერი,ლივერპული,Manchester,Liverpool,Edinburgh
+America/New_York|აშშ|ნიუ-იორკი,ვაშინგტონი,ბოსტონი,მაიამი,Washington,Boston,Miami
+America/Chicago|აშშ|ჩიკაგო,ჰიუსტონი,დალასი,Houston,Dallas
+America/Denver|აშშ|დენვერი
+America/Los_Angeles|აშშ|ლოს-ანჯელესი,სან-ფრანცისკო,ლას-ვეგასი,San Francisco,Las Vegas,Seattle
+America/Toronto|კანადა|ტორონტო,Ottawa,Montreal
+America/Sao_Paulo|ბრაზილია|სან-პაულუ,Rio de Janeiro
+Europe/Paris|საფრანგეთი|პარიზი
+Europe/Berlin|გერმანია|ბერლინი,მიუნხენი,Munich,Frankfurt
+Europe/Rome|იტალია|რომი,მილანი,Milan
+Europe/Madrid|ესპანეთი|მადრიდი,ბარსელონა,Barcelona
+Europe/Athens|საბერძნეთი|ათენი,თესალონიკი
+Europe/Warsaw|პოლონეთი|ვარშავა
+Europe/Kyiv|უკრაინა|კიევი
+Europe/Istanbul|თურქეთი|სტამბოლი,ანკარა,Ankara
+Europe/Moscow|რუსეთი|მოსკოვი,Saint Petersburg
+Asia/Yerevan|სომხეთი|ერევანი
+Asia/Baku|აზერბაიჯანი|ბაქო
+Asia/Jerusalem|ისრაელი|იერუსალიმი,თელ-ავივი,Tel Aviv
+Asia/Dubai|არაბთა გაერთიანებული საამიროები|დუბაი,Abu Dhabi
+Asia/Kolkata|ინდოეთი|დელი,მუმბაი,Delhi,Mumbai
+Asia/Shanghai|ჩინეთი|პეკინი,შანხაი,Beijing
+Asia/Tokyo|იაპონია|ტოკიო,Osaka
+Australia/Sydney|ავსტრალია|სიდნეი,Canberra`.split('\n').map(r=>r.split('|'));
+const months='იანვარი,თებერვალი,მარტი,აპრილი,მაისი,ივნისი,ივლისი,აგვისტო,სექტემბერი,ოქტომბერი,ნოემბერი,დეკემბერი'.split(',');
+const days='კვირა,ორშაბათი,სამშაბათი,ოთხშაბათი,ხუთშაბათი,პარასკევი,შაბათი'.split(',');
+const alias={'Asia/Calcutta':'Asia/Kolkata','Europe/Kiev':'Europe/Kyiv'};
+// code|language name|heading|placeholder|button|not found|countdown
+const L={};`ka|ქართული|სხვა ქალაქის დრო|მაგ: ლონდონი ან New York|ჩემს დროზე დაბრუნება|ქალაქი ვერ მოიძებნა|{y} წლის დადგომამდე დარჩა
+en|English|Time in another city|e.g. London or New York|Back to my time|City not found|Time left until {y}
+ru|Русский|Время в другом городе|напр. London|Моё время|Город не найден|До {y} года осталось
+vi|Tiếng Việt|Giờ ở thành phố khác|vd: London|Giờ của tôi|Không tìm thấy thành phố|Còn lại đến năm {y}
+tr|Türkçe|Başka şehirde saat|örn. London|Kendi saatim|Şehir bulunamadı|{y} yılına kalan süre
+de|Deutsch|Uhrzeit in anderer Stadt|z. B. London|Meine Zeit|Stadt nicht gefunden|Noch bis {y}
+fr|Français|L’heure ailleurs|ex. London|Mon heure|Ville introuvable|Temps restant avant {y}
+es|Español|Hora en otra ciudad|ej. London|Mi hora|Ciudad no encontrada|Falta para {y}
+it|Italiano|Ora in un’altra città|es. London|La mia ora|Città non trovata|Mancano al {y}
+pt|Português|Hora em outra cidade|ex. London|Minha hora|Cidade não encontrada|Falta para {y}
+zh|中文|其他城市时间|例如 London|返回本地时间|未找到城市|距离{y}年还有
+ja|日本語|他の都市の時刻|例: London|現在地に戻る|都市が見つかりません|{y}年まで
+ar|العربية|الوقت في مدينة أخرى|مثال: London|وقتي المحلي|المدينة غير موجودة|الوقت المتبقي حتى {y}
+hy|Հայերեն|Ժամը այլ քաղաքում|օր. London|Իմ ժամը|Քաղաքը չի գտնվել|Մինչև {y} թվականը մնաց
+az|Azərbaycanca|Başqa şəhərdə saat|məs. London|Mənim vaxtım|Şəhər tapılmadı|{y}-ci ilə qalan vaxt
+uk|Українська|Час в іншому місті|напр. London|Мій час|Місто не знайдено|До {y} року залишилося
+pl|Polski|Czas w innym mieście|np. London|Mój czas|Nie znaleziono miasta|Do roku {y} zostało
+el|Ελληνικά|Ώρα σε άλλη πόλη|π.χ. London|Η ώρα μου|Η πόλη δεν βρέθηκε|Απομένουν για το {y}
+he|עברית|השעה בעיר אחרת|למשל London|השעה שלי|העיר לא נמצאה|הזמן שנותר עד {y}`.split('\n').forEach(x=>{const [k,...v]=x.split('|');L[k]=v});
+const CC={},countries={};
+`GE:ka:Tbilisi
+GB:en:London
+US:en:New_York,Chicago,Denver,Los_Angeles,Phoenix,Anchorage
+CA:en:Toronto,Vancouver
+AU:en:Sydney,Melbourne,Brisbane,Perth
+RU:ru:Moscow,Yekaterinburg,Novosibirsk,Vladivostok
+VN:vi:Ho_Chi_Minh,Saigon
+TR:tr:Istanbul
+DE:de:Berlin
+AT:de:Vienna
+FR:fr:Paris
+ES:es:Madrid
+MX:es:Mexico_City
+AR:es:Buenos_Aires,Argentina/Buenos_Aires
+IT:it:Rome
+PT:pt:Lisbon
+BR:pt:Sao_Paulo
+CN:zh:Shanghai
+JP:ja:Tokyo
+AE:ar:Dubai
+SA:ar:Riyadh
+EG:ar:Cairo
+AM:hy:Yerevan
+AZ:az:Baku
+UA:uk:Kyiv,Kiev
+PL:pl:Warsaw
+GR:el:Athens
+IL:he:Jerusalem
+IN:en:Kolkata,Calcutta`.split('\n').forEach(x=>{const [c,l,z]=x.split(':');countries[c]=l;for(const n of z.split(',')){const k=n.startsWith('Argentina')?'America/'+n:n;CC[k]=c}});
+'AD:Europe/Andorra;AE:Asia/Dubai;AF:Asia/Kabul;AG:America/Antigua;AI:America/Anguilla;AL:Europe/Tirane;AM:Asia/Yerevan;AO:Africa/Luanda;AQ:Antarctica/McMurdo,Antarctica/Casey,Antarctica/Davis,Antarctica/DumontDUrville,Antarctica/Mawson,Antarctica/Palmer,Antarctica/Rothera,Antarctica/Syowa,Antarctica/Troll,Antarctica/Vostok;AR:America/Argentina/Buenos_Aires,America/Argentina/Cordoba,America/Argentina/Salta,America/Argentina/Jujuy,America/Argentina/Tucuman,America/Argentina/Catamarca,America/Argentina/La_Rioja,America/Argentina/San_Juan,America/Argentina/Mendoza,America/Argentina/San_Luis,America/Argentina/Rio_Gallegos,America/Argentina/Ushuaia;AS:Pacific/Pago_Pago;AT:Europe/Vienna;AU:Australia/Lord_Howe,Antarctica/Macquarie,Australia/Hobart,Australia/Melbourne,Australia/Sydney,Australia/Broken_Hill,Australia/Brisbane,Australia/Lindeman,Australia/Adelaide,Australia/Darwin,Australia/Perth,Australia/Eucla;AW:America/Aruba;AX:Europe/Mariehamn;AZ:Asia/Baku;BA:Europe/Sarajevo;BB:America/Barbados;BD:Asia/Dhaka;BE:Europe/Brussels;BF:Africa/Ouagadougou;BG:Europe/Sofia;BH:Asia/Bahrain;BI:Africa/Bujumbura;BJ:Africa/Porto-Novo;BL:America/St_Barthelemy;BM:Atlantic/Bermuda;BN:Asia/Brunei;BO:America/La_Paz;BQ:America/Kralendijk;BR:America/Noronha,America/Belem,America/Fortaleza,America/Recife,America/Araguaina,America/Maceio,America/Bahia,America/Sao_Paulo,America/Campo_Grande,America/Cuiaba,America/Santarem,America/Porto_Velho,America/Boa_Vista,America/Manaus,America/Eirunepe,America/Rio_Branco;BS:America/Nassau;BT:Asia/Thimphu;BW:Africa/Gaborone;BY:Europe/Minsk;BZ:America/Belize;CA:America/St_Johns,America/Halifax,America/Glace_Bay,America/Moncton,America/Goose_Bay,America/Blanc-Sablon,America/Toronto,America/Iqaluit,America/Atikokan,America/Winnipeg,America/Resolute,America/Rankin_Inlet,America/Regina,America/Swift_Current,America/Edmonton,America/Cambridge_Bay,America/Inuvik,America/Vancouver,America/Creston,America/Dawson_Creek,America/Fort_Nelson,America/Whitehorse,America/Dawson;CC:Indian/Cocos;CD:Africa/Kinshasa,Africa/Lubumbashi;CF:Africa/Bangui;CG:Africa/Brazzaville;CH:Europe/Zurich;CI:Africa/Abidjan;CK:Pacific/Rarotonga;CL:America/Santiago,America/Coyhaique,America/Punta_Arenas,Pacific/Easter;CM:Africa/Douala;CN:Asia/Shanghai,Asia/Urumqi;CO:America/Bogota;CR:America/Costa_Rica;CU:America/Havana;CV:Atlantic/Cape_Verde;CW:America/Curacao;CX:Indian/Christmas;CY:Asia/Nicosia,Asia/Famagusta;CZ:Europe/Prague;DE:Europe/Berlin,Europe/Busingen;DJ:Africa/Djibouti;DK:Europe/Copenhagen;DM:America/Dominica;DO:America/Santo_Domingo;DZ:Africa/Algiers;EC:America/Guayaquil,Pacific/Galapagos;EE:Europe/Tallinn;EG:Africa/Cairo;EH:Africa/El_Aaiun;ER:Africa/Asmara;ES:Europe/Madrid,Africa/Ceuta,Atlantic/Canary;ET:Africa/Addis_Ababa;FI:Europe/Helsinki;FJ:Pacific/Fiji;FK:Atlantic/Stanley;FM:Pacific/Chuuk,Pacific/Pohnpei,Pacific/Kosrae;FO:Atlantic/Faroe;FR:Europe/Paris;GA:Africa/Libreville;GB:Europe/London;GD:America/Grenada;GE:Asia/Tbilisi;GF:America/Cayenne;GG:Europe/Guernsey;GH:Africa/Accra;GI:Europe/Gibraltar;GL:America/Nuuk,America/Danmarkshavn,America/Scoresbysund,America/Thule;GM:Africa/Banjul;GN:Africa/Conakry;GP:America/Guadeloupe;GQ:Africa/Malabo;GR:Europe/Athens;GS:Atlantic/South_Georgia;GT:America/Guatemala;GU:Pacific/Guam;GW:Africa/Bissau;GY:America/Guyana;HK:Asia/Hong_Kong;HN:America/Tegucigalpa;HR:Europe/Zagreb;HT:America/Port-au-Prince;HU:Europe/Budapest;ID:Asia/Jakarta,Asia/Pontianak,Asia/Makassar,Asia/Jayapura;IE:Europe/Dublin;IL:Asia/Jerusalem;IM:Europe/Isle_of_Man;IN:Asia/Kolkata;IO:Indian/Chagos;IQ:Asia/Baghdad;IR:Asia/Tehran;IS:Atlantic/Reykjavik;IT:Europe/Rome;JE:Europe/Jersey;JM:America/Jamaica;JO:Asia/Amman;JP:Asia/Tokyo;KE:Africa/Nairobi;KG:Asia/Bishkek;KH:Asia/Phnom_Penh;KI:Pacific/Tarawa,Pacific/Kanton,Pacific/Kiritimati;KM:Indian/Comoro;KN:America/St_Kitts;KP:Asia/Pyongyang;KR:Asia/Seoul;KW:Asia/Kuwait;KY:America/Cayman;KZ:Asia/Almaty,Asia/Qyzylorda,Asia/Qostanay,Asia/Aqtobe,Asia/Aqtau,Asia/Atyrau,Asia/Oral;LA:Asia/Vientiane;LB:Asia/Beirut;LC:America/St_Lucia;LI:Europe/Vaduz;LK:Asia/Colombo;LR:Africa/Monrovia;LS:Africa/Maseru;LT:Europe/Vilnius;LU:Europe/Luxembourg;LV:Europe/Riga;LY:Africa/Tripoli;MA:Africa/Casablanca;MC:Europe/Monaco;MD:Europe/Chisinau;ME:Europe/Podgorica;MF:America/Marigot;MG:Indian/Antananarivo;MH:Pacific/Majuro,Pacific/Kwajalein;MK:Europe/Skopje;ML:Africa/Bamako;MM:Asia/Yangon;MN:Asia/Ulaanbaatar,Asia/Hovd;MO:Asia/Macau;MP:Pacific/Saipan;MQ:America/Martinique;MR:Africa/Nouakchott;MS:America/Montserrat;MT:Europe/Malta;MU:Indian/Mauritius;MV:Indian/Maldives;MW:Africa/Blantyre;MX:America/Mexico_City,America/Cancun,America/Merida,America/Monterrey,America/Matamoros,America/Chihuahua,America/Ciudad_Juarez,America/Ojinaga,America/Mazatlan,America/Bahia_Banderas,America/Hermosillo,America/Tijuana;MY:Asia/Kuala_Lumpur,Asia/Kuching;MZ:Africa/Maputo;NA:Africa/Windhoek;NC:Pacific/Noumea;NE:Africa/Niamey;NF:Pacific/Norfolk;NG:Africa/Lagos;NI:America/Managua;NL:Europe/Amsterdam;NO:Europe/Oslo;NP:Asia/Kathmandu;NR:Pacific/Nauru;NU:Pacific/Niue;NZ:Pacific/Auckland,Pacific/Chatham;OM:Asia/Muscat;PA:America/Panama;PE:America/Lima;PF:Pacific/Tahiti,Pacific/Marquesas,Pacific/Gambier;PG:Pacific/Port_Moresby,Pacific/Bougainville;PH:Asia/Manila;PK:Asia/Karachi;PL:Europe/Warsaw;PM:America/Miquelon;PN:Pacific/Pitcairn;PR:America/Puerto_Rico;PS:Asia/Gaza,Asia/Hebron;PT:Europe/Lisbon,Atlantic/Madeira,Atlantic/Azores;PW:Pacific/Palau;PY:America/Asuncion;QA:Asia/Qatar;RE:Indian/Reunion;RO:Europe/Bucharest;RS:Europe/Belgrade;RU:Europe/Kaliningrad,Europe/Moscow,Europe/Kirov,Europe/Volgograd,Europe/Astrakhan,Europe/Saratov,Europe/Ulyanovsk,Europe/Samara,Asia/Yekaterinburg,Asia/Omsk,Asia/Novosibirsk,Asia/Barnaul,Asia/Tomsk,Asia/Novokuznetsk,Asia/Krasnoyarsk,Asia/Irkutsk,Asia/Chita,Asia/Yakutsk,Asia/Khandyga,Asia/Vladivostok,Asia/Ust-Nera,Asia/Magadan,Asia/Sakhalin,Asia/Srednekolymsk,Asia/Kamchatka,Asia/Anadyr;UA:Europe/Simferopol,Europe/Kyiv;RW:Africa/Kigali;SA:Asia/Riyadh;SB:Pacific/Guadalcanal;SC:Indian/Mahe;SD:Africa/Khartoum;SE:Europe/Stockholm;SG:Asia/Singapore;SH:Atlantic/St_Helena;SI:Europe/Ljubljana;SJ:Arctic/Longyearbyen;SK:Europe/Bratislava;SL:Africa/Freetown;SM:Europe/San_Marino;SN:Africa/Dakar;SO:Africa/Mogadishu;SR:America/Paramaribo;SS:Africa/Juba;ST:Africa/Sao_Tome;SV:America/El_Salvador;SX:America/Lower_Princes;SY:Asia/Damascus;SZ:Africa/Mbabane;TC:America/Grand_Turk;TD:Africa/Ndjamena;TF:Indian/Kerguelen;TG:Africa/Lome;TH:Asia/Bangkok;TJ:Asia/Dushanbe;TK:Pacific/Fakaofo;TL:Asia/Dili;TM:Asia/Ashgabat;TN:Africa/Tunis;TO:Pacific/Tongatapu;TR:Europe/Istanbul;TT:America/Port_of_Spain;TV:Pacific/Funafuti;TW:Asia/Taipei;TZ:Africa/Dar_es_Salaam;UG:Africa/Kampala;UM:Pacific/Midway,Pacific/Wake;US:America/New_York,America/Detroit,America/Kentucky/Louisville,America/Kentucky/Monticello,America/Indiana/Indianapolis,America/Indiana/Vincennes,America/Indiana/Winamac,America/Indiana/Marengo,America/Indiana/Petersburg,America/Indiana/Vevay,America/Chicago,America/Indiana/Tell_City,America/Indiana/Knox,America/Menominee,America/North_Dakota/Center,America/North_Dakota/New_Salem,America/North_Dakota/Beulah,America/Denver,America/Boise,America/Phoenix,America/Los_Angeles,America/Anchorage,America/Juneau,America/Sitka,America/Metlakatla,America/Yakutat,America/Nome,America/Adak,Pacific/Honolulu;UY:America/Montevideo;UZ:Asia/Samarkand,Asia/Tashkent;VA:Europe/Vatican;VC:America/St_Vincent;VE:America/Caracas;VG:America/Tortola;VI:America/St_Thomas;VN:Asia/Ho_Chi_Minh;VU:Pacific/Efate;WF:Pacific/Wallis;WS:Pacific/Apia;YE:Asia/Aden;YT:Indian/Mayotte;ZA:Africa/Johannesburg;ZM:Africa/Lusaka;ZW:Africa/Harare'.split(';').forEach(x=>{const [c,v]=x.split(':');for(const n of v.split(','))CC[n]=c});
+const ccOf=z=>CC[z]||CC[z.split('/').pop()];
+let lang;
+const map=new Map(),info={};
+const nice=z=>z.split('/').pop().replace(/_/g,' ');
+for(const [z,country,names] of data){
+ const n=names.split(',');info[z]={country,city:n[0]};
+ for(const c of [...n,nice(z)])map.set(c.toLowerCase(),[c,z]);
+}
+if(Intl.supportedValuesOf)for(const z of Intl.supportedValuesOf('timeZone'))
+ if(!map.has(nice(z).toLowerCase()))map.set(nice(z).toLowerCase(),[nice(z),z]);
+const $=id=>document.getElementById(id);
+let mine=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+mine=alias[mine]||mine;
+let zone,fmt,city;
+function select(z,name){
+ zone=z;city=name;
+ emblems(z,name);
+ fmt=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+ tick();
+}
+const wiki='https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const title={'New York':'New York City','Washington':'Washington, D.C.','ბათუმი':'Batumi','ქუთაისი':'Kutaisi','რუსთავი':'Rustavi'};
+const ids={},kaName={},geo='Tbilisi:თბილისი,Batumi:ბათუმი,Kutaisi:ქუთაისი,Rustavi:რუსთავი,Gori:გორი,Zugdidi:ზუგდიდი,Poti:ფოთი,Khashuri:ხაშური,Samtredia:სამტრედია,Senaki:სენაკი,Zestaponi:ზესტაფონი,Marneuli:მარნეული,Telavi:თელავი,Akhaltsikhe:ახალციხე,Kobuleti:ქობულეთი,Ozurgeti:ოზურგეთი,Kaspi:კასპი,Chiatura:ჭიათურა,Tsqaltubo:წყალტუბო,Sagarejo:საგარეჯო,Gardabani:გარდაბანი,Borjomi:ბორჯომი,Tkibuli:ტყიბული,Khoni:ხონი,Bolnisi:ბოლნისი,Akhalkalaki:ახალქალაქი,Gurjaani:გურჯაანი,Mtskheta:მცხეთა,Kvareli:ყვარელი,Akhmeta:ახმეტა,Kareli:ქარელი,Lanchkhuti:ლანჩხუთი,Dusheti:დუშეთი,Sachkhere:საჩხერე,Dedoplistsqaro:დედოფლისწყარო,Abasha:აბაშა,Ninotsminda:ნინოწმინდა,Terjola:თერჯოლა,Martvili:მარტვილი,Khobi:ხობი,Vani:ვანი,Baghdati:ბაღდათი,Tetritsqaro:თეთრიწყარო,Tsalka:წალკა,Dmanisi:დმანისი,Oni:ონი,Ambrolauri:ამბროლაური,Sighnaghi:სიღნაღი,Tsageri:ცაგერი,Lentekhi:ლენტეხი,Mestia:მესტია,Stepantsminda:სტეფანწმინდა,Chkhorotsqu:ჩხოროწყუ,Tsalenjikha:წალენჯიხა,Keda:ქედა,Shuakhevi:შუახევი,Khulo:ხულო,Adigeni:ადიგენი,Aspindza:ასპინძა,Kharagauli:ხარაგაული,Tianeti:თიანეთი,Lagodekhi:ლაგოდეხი,Chokhatauri:ჩოხატაური,Sukhumi:სოხუმი,Gagra:გაგრა,Gudauta:გუდაუთა,Ochamchire:ოჩამჩირე,Gali:გალი,Tkvarcheli:ტყვარჩელი,Tskhinvali:ცხინვალი,Surami:სურამი,Bakuriani:ბაკურიანი,Gudauri:გუდაური';
+for(const x of geo.split(',')){const [en,ka]=x.split(':');kaName[en]=ka;title[ka]=en;for(const n of [ka,en])map.set(n.toLowerCase(),[ka===n?ka:en,'Asia/Tbilisi'])}
+const get=q=>fetch(wiki+q).then(x=>x.json());
+async function arm(img,query,key){
+ img.dataset.key=key;img.removeAttribute('src');
+ try{
+  const e=Object.values((await get('action=wbgetentities&props=claims&'+query)).entities)[0];
+  const c=(e.claims.P94||e.claims.P154||[]).filter(x=>x.rank!=='deprecated');
+  const best=c.find(x=>x.rank==='preferred')||c[c.length-1];
+  if(best&&img.dataset.key===key)img.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(best.mainsnak.datavalue.value)+'?width=500';
+ }catch(x){}
+}
+async function emblems(z,name){
+ const cc=ccOf(z),base=nice(z);
+ let town=title[name]||(name&&!/[ა-ჰ]/.test(name)?name:base);
+ town=title[town]||town;
+ const ge=kaName[title[name]||name];
+ arm($('armsT'),ge?'sites=kawiki&titles='+encodeURIComponent(ge):ids[name]?'ids='+ids[name]:'sites=enwiki&titles='+encodeURIComponent(town),z+town);
+ const c=$('armsC');c.removeAttribute('src');c.dataset.key='';
+ if(cc)try{
+  const id=(await get('action=query&list=search&srsearch=haswbstatement:P297='+cc)).query.search[0].title;
+  if(z===zone)arm(c,'ids='+id,cc);
+ }catch(x){}
+}
+function wall(t){
+ const p={};for(const x of fmt.formatToParts(t))p[x.type]=+x.value;
+ return Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute,p.second);
+}
+const two=n=>String(n).padStart(2,'0');
+let factTime=0,factLang='';
+function tick(){
+ const now=Math.floor(Date.now()/1000)*1000,w=wall(now),d=new Date(w),y=d.getUTCFullYear();
+ const i=info[zone],ka=lang==='ka',cc=ccOf(zone),off=Math.round((w-now)/60000),a=Math.abs(off);
+ const town=ka?(kaName[city]||city||(i?i.city:nice(zone))):(city&&!/[ა-ჰ]/.test(city)?city:title[city]||nice(zone));
+ let land=ka&&i&&!city?i.country:'';
+ if(!land&&cc)try{land=new Intl.DisplayNames([lang],{type:'region'}).of(cc)}catch(e){}
+ $('place').textContent=town+(land?', '+land:'');
+ $('zone').textContent=`${zone} (UTC${off<0?'−':'+'}${Math.floor(a/60)}${a%60?':'+two(a%60):''})`;
+ $('time').textContent=[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()].map(two).join(':');
+ $('fill').style.width=d.getUTCSeconds()/59*100+'%';
+ $('date').textContent=ka?`${days[d.getUTCDay()]}, ${d.getUTCDate()} ${months[d.getUTCMonth()]}, ${y} წელი`:new Intl.DateTimeFormat(lang,{timeZone:'UTC',calendar:'gregory',dateStyle:'full'}).format(d);
+ if(now-factTime>60000||factLang!==lang){factTime=now;factLang=lang;fact(d.getUTCMonth()+1,d.getUTCDate())}
+ const target=Date.UTC(y+1,0,1);
+ let t=target-(wall(target)-target);t=target-(wall(t)-t);
+ let s=Math.max(0,(t-now)/1000);
+ $('ny').textContent=L[lang][5].replace('{y}',y+1);
+ $('count').innerHTML=[[Math.floor(s/86400),'day','დღე'],[Math.floor(s/3600)%24,'hour','საათი'],[Math.floor(s/60)%60,'minute','წუთი'],[s%60,'second','წამი']].map(([n,u,g])=>{
+  const l=ka?g:new Intl.NumberFormat(lang,{style:'unit',unit:u,unitDisplay:'long'}).formatToParts(n).filter(p=>p.type==='unit').map(p=>p.value).join('');
+  return `<div><b>${two(n)}</b>${l}</div>`}).join('');
+}
+function pick([name,z]){
+ select(z,name);$('q').value='';$('sug').replaceChildren();$('msg').textContent='';$('q').blur();scrollTo(0,0);
+}
+function find(v){
+ v=v.trim().toLowerCase();if(!v)return[];
+ const seen=new Map();
+ for(const [k,hit] of map)if(k.includes(v)&&(lang==='ka'||!/[ა-ჰ]/.test(hit[0])))seen.set(hit[0],hit);
+ return [...seen.values()].sort((a,b)=>b[0].toLowerCase().startsWith(v)-a[0].toLowerCase().startsWith(v)).slice(0,8);
+}
+const sugButton=(text,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;return b};
+let timer;
+async function online(q){
+ const code=/[ა-ჰ]/.test(q)?'ka':/[а-яё]/i.test(q)?'ru':lang;
+ const found=(await get(`action=wbsearchentities&type=item&limit=10&language=${code}&uselang=${lang}&search=${encodeURIComponent(q)}`)).search;
+ if(!found.length)return[];
+ const all=(await get(`action=wbgetentities&props=claims|labels|descriptions&languages=${lang}|en&ids=${found.map(x=>x.id).join('|')}`)).entities;
+ const val=(e,p)=>e.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
+ return found.map(x=>all[x.id]).filter(e=>val(e,'P625')&&val(e,'P1082')).slice(0,5).map(e=>({
+  id:e.id,
+  name:(e.labels[lang]||e.labels.en)?.value||q,
+  en:e.labels.en?.value,
+  about:(e.descriptions[lang]||e.descriptions.en)?.value||'',
+  at:val(e,'P625'),country:val(e,'P17')?.id
+ }));
+}
+async function choose(c){
+ $('msg').textContent='…';
+ try{
+  const z=(await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.at.latitude}&longitude=${c.at.longitude}&timezone=auto`)).json()).timezone;
+  if(!z)throw 0;
+  if(c.en)title[c.name]=c.en;
+  ids[c.name]=c.id;
+  if(!ccOf(z)&&c.country)try{
+   const e=(await get('action=wbgetentities&props=claims&ids='+c.country)).entities[c.country];
+   const cc=e.claims.P297?.[0]?.mainsnak.datavalue.value;if(cc)CC[z]=cc;
+  }catch(x){}
+  pick([c.name,z]);
+ }catch(x){$('msg').textContent=L[lang][4]}
+}
+$('q').addEventListener('input',e=>{
+ clearTimeout(timer);
+ const q=e.target.value.trim(),hits=find(q);
+ $('sug').replaceChildren(...hits.map(h=>sugButton(h[0],()=>pick(h))));
+ $('msg').textContent='';
+ if(q.length<3||hits.some(h=>h[0].toLowerCase()===q.toLowerCase()))return;
+ $('msg').textContent='…';
+ timer=setTimeout(async()=>{
+  let res=[];try{res=await online(q)}catch(x){}
+  if($('q').value.trim()!==q)return;
+  $('sug').append(...res.map(c=>sugButton(c.name+(c.about?' — '+c.about:''),()=>choose(c))));
+  $('msg').textContent=$('sug').children.length?'':L[lang][4];
+ },500);
+});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('sug').firstElementChild?.click()});
+$('home').onclick=()=>{$('q').value='';$('sug').replaceChildren();$('msg').textContent='';select(mine,here);scrollTo(0,0);locate()};
+const params=new URLSearchParams(location.search),widget=params.has('widget');
+let factKey='';
+async function fact(month,day){
+ const key=[lang,month,day].join();if(key===factKey||widget)return;factKey=key;
+ let text='',url='';
+ try{
+  if(lang==='ka')try{
+   const t=`${day} ${months[month-1]}`;
+   const j=await (await fetch('https://ka.wikipedia.org/w/api.php?format=json&origin=*&action=query&prop=extracts&explaintext=1&titles='+encodeURIComponent(t))).json();
+   const list=(Object.values(j.query.pages)[0].extract||'').split(/==\s*დაბადებ/)[0].split('\n').filter(l=>/^\s*\d{3,4}\s*(წ\.?)?\s*[-–—]/.test(l));
+   if(list.length){text=list[new Date().getFullYear()%list.length].trim();url='https://ka.wikipedia.org/wiki/'+encodeURIComponent(t)}
+  }catch(x){}
+  if(!text){
+   const l=['de','fr','es','pt','ru','ar','zh'].includes(lang)?lang:'en';
+   const j=await (await fetch(`https://api.wikimedia.org/feed/v1/wikipedia/${l}/onthisday/selected/${two(month)}/${two(day)}`)).json();
+   const e=j.selected[new Date().getFullYear()%j.selected.length];
+   let body=e.text;url=e.pages[0]?.content_urls.desktop.page||'https://wikipedia.org';
+   if(l==='en'&&lang!=='en')try{
+    const t=await (await fetch(`https://api.mymemory.translated.net/get?langpair=en|${lang}&q=${encodeURIComponent(body.slice(0,450))}`)).json();
+    if(t.responseStatus==200)body=t.responseData.translatedText;
+   }catch(x){}
+   text=e.year+' — '+body;
+  }
+ }catch(x){factKey=''}
+ if(key!==factKey)return;
+ $('fact').textContent=text;$('factSrc').href=url;$('factBox').hidden=!text;
+}
+function share(asCode){
+ const u=new URL(location.origin+location.pathname);
+ u.search=new URLSearchParams({widget:1,tz:zone,city:city||'',lang});
+ const out=asCode?`<iframe src="${u}" width="800" height="360" style="border:0" allowtransparency="true"></iframe>`:u.href;
+ $('out').value=out;
+ navigator.clipboard?.writeText(out).then(()=>{$('copied').textContent='✓'}).catch(()=>$('out').select());
+}
+$('cLink').onclick=()=>share(false);
+$('cCode').onclick=()=>share(true);
+for(const k in L){const o=new Option(L[k][0],k);$('lang').append(o)}
+function setLang(k){
+ lang=k;const t=L[k];$('lang').value=k;
+ const names=new Set([...map.values()].map(v=>v[0]).filter(c=>k==='ka'||!/[ა-ჰ]/.test(c)));
+ $('cities').replaceChildren(...[...names].map(c=>new Option(c,c)));
+ $('q').value='';$('sug').replaceChildren();
+ document.documentElement.lang=k;document.documentElement.dir=k==='ar'||k==='he'?'rtl':'ltr';
+ const [h,sh,l,c]=k==='ka'?['ეს დღე ისტორიაში','ლაივისთვის გაზიარება','ბმულის კოპირება','კოდის კოპირება']:['On this day','Share for your stream','Copy link','Copy embed code'];
+ $('factH').textContent=h;$('shareH').textContent=sh;$('cLink').textContent=l;$('cCode').textContent=c;$('copied').textContent='';
+ $('time').dir='ltr';$('other').textContent=t[1];$('q').placeholder=t[2];$('q').setAttribute('aria-label',t[1]);$('home').textContent=t[3];$('msg').textContent='';
+ if(zone)tick();
+}
+const browser=(navigator.language||'en').slice(0,2);
+let saved;try{saved=localStorage.getItem('lang')}catch(e){}
+setLang(L[saved]?saved:countries[ccOf(mine)]||(L[browser]?browser:'en'));
+$('lang').onchange=e=>{setLang(e.target.value);try{localStorage.setItem('lang',lang)}catch(x){}};
+let here;
+function locate(){
+ navigator.geolocation?.getCurrentPosition(async p=>{
+  try{
+   const d=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&localityLanguage=en`)).json();
+   const name=(d.city||d.locality||'').replace(/ Municipality$/,'');
+   if(!name)return;
+   here=name;if(zone===mine&&!city)select(mine,here);
+  }catch(x){}
+ });
+}
+if(widget){
+ document.documentElement.classList.add('widget');
+ if(L[params.get('lang')])setLang(params.get('lang'));
+ try{select(params.get('tz')||mine,params.get('city')||undefined)}catch(x){select(mine)}
+}else{select(mine);locate()}
+setInterval(tick,250);
+</script>
+</body>
+</html>
